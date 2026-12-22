@@ -6,6 +6,7 @@ import QtQuick
 Rectangle {
     id: b
     property string text: ""
+    property string sub: ""                // a small second line under the label (e.g. "Co-op")
     property bool primary: false
     property color neon: "#3fe0d0"
     property color ink: "#04121a"          // label on a primary button
@@ -41,7 +42,9 @@ Rectangle {
 
     Text {
         id: labelText
-        anchors.centerIn: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: b.sub !== "" ? -6 : 0
         width: Math.min(implicitWidth, b.width - 24)
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
@@ -50,6 +53,16 @@ Rectangle {
         font.pixelSize: 12
         font.bold: b.primary
         font.letterSpacing: b.primary ? 0.3 : 0
+    }
+
+    Text {
+        visible: b.sub !== ""
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: labelText.bottom; anchors.topMargin: 1
+        text: b.sub
+        color: b.primary ? b.ink : b.neon
+        opacity: 0.85
+        font.pixelSize: 9; font.bold: true; font.letterSpacing: 1.5
     }
 
     MouseArea {

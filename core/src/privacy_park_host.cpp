@@ -15,6 +15,7 @@ struct View {
     int last = -1;
     int aim = 0;
     std::string game;
+    bool quit = false;   // this run was given up: every input says so until the next run
 };
 
 }  // namespace
@@ -35,11 +36,13 @@ std::unique_ptr<gk::Host> makeHost(std::function<std::string()> dataDir,
     //  "w","h": view size}. {} keeps the last input.
     c.input = [v](const json& in) {
         if (!in.is_object() || in.empty()) return -1;
-        if (in.value("giveUp", false)) return kGiveUp;
         std::lock_guard<std::mutex> l(v->m);
-        const int next = packFromView(in, v->aim);
         const std::string id = in.contains("gameId") && in["gameId"].is_string() ? in["gameId"].get<std::string>() : "";
-        if (id != v->game) { v->game = id; v->last = -1; }
+        if (!id.empty() && id != v->game) { v->game = id; v->last = -1; v->quit = false; }
+        // Giving up sticks: a move sent in the same tick can't replace it before the run reads it.
+        if (in.value("giveUp", false)) v->quit = true;
+        if (v->quit) return kGiveUp;
+        const int next = packFromView(in, v->aim);
         if (next == v->last) return -1;
         v->last = next;
         return next;
@@ -52,6 +55,7 @@ std::unique_ptr<gk::Host> makeHost(std::function<std::string()> dataDir,
         const int64_t ww = w > 0 ? w : 960;
         const int64_t hh = h > 0 ? h : 640;
         fillPicture(s, s.me, ww, hh, out);
+        out["over"] = g.over();   // the run's end, not just a caught runner: giving up ends it too
         out["endless"] = g.isEndless();
         out["goal"] = g.params().goal;
     };

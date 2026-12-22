@@ -1,6 +1,6 @@
 # Privacy Park
 
-*The last unmonitored square meter in the city.*
+*Keep moving. Keep the mesh alive.*
 
 Grab dropped packets, keep moving so you don't get traced, and keep the infidels out of Privacy Park
 for as long as you can.

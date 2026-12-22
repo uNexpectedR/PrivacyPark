@@ -1421,7 +1421,8 @@ nlohmann::json DuoRoom::picture(const nlohmann::json& input) {
     {   // Waiting for each other: ours, or theirs (they wait for us, or count 3-2-1).
         const int64_t now = nowMs();
         int theirs = -1;
-        for (int s = 0; s < players_; s++) if (s != me && !left_[s] && theirHold_[s] >= 0) theirs = theirHold_[s];
+        if (running_ && linked_)   // only a running game waits; the lobby never shows it
+            for (int s = 0; s < players_; s++) if (s != me && !left_[s] && theirHold_[s] >= 0) theirs = theirHold_[s];
         out["paused"] = pausedSince_ > 0;
         out["pausedMs"] = pausedSince_ ? now - pausedSince_ : 0;
         out["resumeIn"] = resumeAt_ ? (int)((resumeAt_ - now + 999) / 1000) : theirs > 0 ? (theirs + 9) / 10 : 0;

@@ -41,8 +41,8 @@ Item {
     Item {   // soft oval shadow at the feet
         x: a.sw / 2; y: a.sh - a.r * 0.92 + a.r * 0.9
         transform: Scale { yScale: 0.32 }
-        Dot { rad: a.sw * 0.36; color: "#38000000" }
-        Dot { rad: a.sw * 0.22; color: "#4d000000" }
+        Dot { rad: a.sw * 0.38; color: "#45000000" }   // a bit deeper, for depth on the turf
+        Dot { rad: a.sw * 0.24; color: "#66000000" }
     }
     Item {   // the outline that marks you or your partner
         anchors.fill: parent

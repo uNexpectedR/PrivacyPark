@@ -214,13 +214,13 @@ private:
     int64_t seenMs_[kMaxSeats];
     // Waiting for each other. A partner quiet for a while (minimized, lost link) pauses both games;
     // when they are heard again both count 3-2-1 and go on from the same tick.
-    int64_t heardMs_[kMaxSeats];      // when anything of theirs last arrived, once a STEP has (0: never)
-    int64_t stepMs_[kMaxSeats];       // when their last STEP arrived (for the usual gap)
-    int64_t theirTime_[kMaxSeats];    // the newest time a STEP of theirs carried
-    int64_t theirTimeMs_[kMaxSeats];  // when it arrived
-    double gapMs_[kMaxSeats];         // how far apart their STEPs arrive (average)
-    int theirHold_[kMaxSeats];        // -1 playing, 0 waiting for us, n > 0 counting down (n x 100 ms)
-    int64_t theirGapMs_[kMaxSeats];   // how often they say they can send now
+    int64_t heardMs_[kMaxSeats] = {};      // when anything of theirs last arrived, once a STEP has (0: never)
+    int64_t stepMs_[kMaxSeats] = {};       // when their last STEP arrived (for the usual gap)
+    int64_t theirTime_[kMaxSeats] = {-1, -1};    // the newest time a STEP of theirs carried
+    int64_t theirTimeMs_[kMaxSeats] = {};  // when it arrived
+    double gapMs_[kMaxSeats] = {1000, 1000};         // how far apart their STEPs arrive (average)
+    int theirHold_[kMaxSeats] = {-1, -1};   // -1 playing, 0 waiting for us, n > 0 counting down (n x 100 ms)
+    int64_t theirGapMs_[kMaxSeats] = {};   // how often they say they can send now
     int64_t pausedSince_ = 0;         // we wait for a quiet partner since
     int64_t resumeAt_ = 0;            // 3-2-1 until
     int64_t heldSince_ = 0;           // held back (any reason) since

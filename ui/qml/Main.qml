@@ -888,9 +888,9 @@ Item {
         id: hud
         anchors.fill: parent
         visible: root.fr !== null && (root.screen === "play" || root.screen === "checking") && !root.duoLobby
-        HudLoadout { game: root; anchors { left: parent.left; top: parent.top; margins: 14 } }
-        HudProgress { game: root; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 14 } }
-        HudScore { game: root; anchors { right: parent.right; top: parent.top; margins: 14 } }
+        HudLoadout { game: root; anchors { left: parent.left; top: parent.top; margins: 18 } }
+        HudProgress { game: root; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 18 } }
+        HudScore { game: root; anchors { right: parent.right; top: parent.top; margins: 18 } }
         TraceMeter { game: root; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 18 } }
         KeyHints { anchors { right: parent.right; bottom: parent.bottom; margins: 16 } }
     }
@@ -900,43 +900,53 @@ Item {
         visible: root.onlineOpen && root.screen === "start"
         z: 50   // above the title card (declared later)
         anchors.fill: parent
-        color: "#b8060a0c"
+        color: "#e0040608"   // dim the menu behind well, so the popup leads
         MouseArea { anchors.fill: parent; onClicked: root.onlineOpen = false }
-        Rectangle {
+        NeonCard {
             anchors.centerIn: parent
-            width: Math.min(420, parent.width - 40)
-            height: onlineCol.implicitHeight + 48; radius: 16
-            color: "#e60b1015"; border.color: Qt.rgba(0.25, 0.88, 0.82, 0.55); border.width: 1
-            MouseArea { anchors.fill: parent }   // clicks inside stay inside
+            width: Math.min(440, parent.width - 40)
+            height: onlineCol.implicitHeight + 2 * pad
+            pad: 32
+            MouseArea { anchors.fill: parent; anchors.margins: -32 }   // clicks inside stay inside
             ColumnLayout {
                 id: onlineCol
-                anchors { fill: parent; margins: 24 }
-                spacing: 14
-                Text { Layout.alignment: Qt.AlignHCenter; color: root.cText; font.pixelSize: 24; font.bold: true; text: "Two runners" }
-                LogosButton {
-                    Layout.fillWidth: true
+                anchors { left: parent.left; right: parent.right; top: parent.top }
+                spacing: 0
+                Text { Layout.alignment: Qt.AlignHCenter; color: root.cText; font.pixelSize: 26; font.bold: true; text: "Two Runners" }
+                Text {
+                    Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 8
+                    color: root.cCyan; font.pixelSize: 11; font.bold: true; font.letterSpacing: 2.5
+                    text: "CO-OP OVER LOGOS DELIVERY"
+                }
+                NeonButton {
+                    Layout.fillWidth: true; Layout.topMargin: 26
+                    primary: true
                     text: "Host a room"
                     onClicked: { root.onlineOpen = false; root.startDuoHost() }
                 }
-                Text { Layout.alignment: Qt.AlignHCenter; color: root.cSub; font.pixelSize: 14; text: "or join your partner's room with its code" }
+                Text {
+                    Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 22
+                    color: root.cHud; font.pixelSize: 14
+                    text: "or join your partner's room with its code"
+                }
                 LogosTextField {
                     id: joinRoomField
-                    Layout.fillWidth: true
-                    placeholderText: "Room code, e.g. K7QM"
+                    Layout.fillWidth: true; Layout.topMargin: 12
+                    placeholderText: "Enter 4-letter code"
                     text: ""
                     textInput.maximumLength: 8
                     textInput.font.pixelSize: 22
                     textInput.onAccepted: if (joinRoomField.text.trim().length >= 4) { root.onlineOpen = false; root.startDuoJoin() }
                 }
                 RowLayout {
-                    Layout.fillWidth: true; spacing: 10
-                    LogosButton {
+                    Layout.fillWidth: true; Layout.topMargin: 14; spacing: 12
+                    NeonButton {
                         Layout.fillWidth: true
                         text: "Join"
                         enabled: joinRoomField.text.trim().length >= 4
                         onClicked: { root.onlineOpen = false; root.startDuoJoin() }
                     }
-                    LogosButton {
+                    NeonButton {
                         Layout.fillWidth: true
                         text: "Cancel"
                         onClicked: root.onlineOpen = false
@@ -950,80 +960,121 @@ Item {
     Rectangle {
         visible: root.duoLobby
         anchors.fill: parent
-        color: "#b8060a0c"
+        color: "#d0040608"
         MouseArea { anchors.fill: parent }   // the park behind is not playable yet
-        Rectangle {
+        NeonCard {
             anchors.centerIn: parent
-            width: Math.min(460, parent.width - 40)
-            height: lobbyCol.implicitHeight + 48; radius: 16
-            color: "#e60b1015"; border.color: Qt.rgba(0.25, 0.88, 0.82, 0.55); border.width: 1
+            width: Math.min(480, parent.width - 40)
+            height: lobbyCol.implicitHeight + 2 * pad
+            pad: 32
             ColumnLayout {
                 id: lobbyCol
-                anchors { fill: parent; margins: 24 }
-                spacing: 14
+                anchors { left: parent.left; right: parent.right; top: parent.top }
+                spacing: 0
                 readonly property int count: root.fr ? (root.fr.countdown || 0) : 0
                 readonly property bool here: root.fr ? !!root.fr.peerHere : false
                 readonly property bool host: root.fr ? !!root.fr.hosting : false
+                readonly property string code: (root.fr && root.fr.room) || root.duoRoom
                 Text {
                     Layout.alignment: Qt.AlignHCenter
-                    color: root.cSub; font.pixelSize: 14
+                    color: root.cHud; font.pixelSize: 14
                     text: lobbyCol.host && !lobbyCol.here ? "Room code: send it to your partner" : "Room"
                 }
-                Text {
-                    Layout.alignment: Qt.AlignHCenter
-                    color: root.cCyan; font.pixelSize: 56; font.bold: true; font.letterSpacing: 10; font.family: "Menlo"
-                    text: (root.fr && root.fr.room) || root.duoRoom
+                RowLayout {   // the code, bright, and a one-click copy
+                    Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 6
+                    spacing: 14
+                    Item {
+                        implicitWidth: codeText.implicitWidth; implicitHeight: codeText.implicitHeight
+                        Repeater {   // a soft glow from faint copies (no shader)
+                            model: [[-2, 0], [2, 0], [0, -2], [0, 2]]
+                            delegate: Text {
+                                required property var modelData
+                                x: modelData[0]; y: modelData[1]
+                                color: Qt.rgba(root.cCyan.r, root.cCyan.g, root.cCyan.b, 0.18)
+                                font: codeText.font; text: codeText.text
+                            }
+                        }
+                        Text {
+                            id: codeText
+                            color: "#8ff7ec"; font.pixelSize: 56; font.bold: true; font.letterSpacing: 10; font.family: "Menlo"
+                            text: lobbyCol.code
+                        }
+                    }
+                    NeonButton {
+                        id: copyBtn
+                        property bool copied: false
+                        visible: lobbyCol.host && lobbyCol.code !== ""
+                        implicitWidth: 96
+                        text: copied ? "Copied!" : "Copy"
+                        primary: copied
+                        onClicked: { codeClip.text = lobbyCol.code; codeClip.selectAll(); codeClip.copy(); copied = true; copiedTimer.restart() }
+                        Timer { id: copiedTimer; interval: 1500; onTriggered: copyBtn.copied = false }
+                        TextInput { id: codeClip; visible: false; readOnly: true }   // the clipboard goes through this
+                    }
                 }
                 Repeater {
                     model: 2
                     delegate: RowLayout {
                         required property int index
-                        Layout.fillWidth: true
+                        Layout.fillWidth: true; Layout.topMargin: index === 0 ? 22 : 10
                         readonly property bool mine: (index === 0) === lobbyCol.host
                         readonly property bool present: mine || lobbyCol.here
                         readonly property bool isReady: lobbyCol.count > 0 || (mine ? root.duoReady : (root.fr && !!root.fr.peerReady))
                         Text {
                             Layout.fillWidth: true
-                            color: present ? root.cText : root.cFaint; font.pixelSize: 16
+                            color: present ? root.cText : root.cSub; font.pixelSize: 16
                             text: (mine ? ((root.fr && root.fr.myName) || "You") : ((root.fr && root.fr.peerName) || (present ? "Your partner" : "Player " + (index + 1))))
                                 + (index === 0 ? " (host)" : "") + (mine && root.fr && root.fr.myName ? " · you" : "")
                         }
+                        Rectangle {   // waiting for a partner: a slow teal pulse, only on this screen
+                            visible: !present
+                            implicitWidth: 8; implicitHeight: 8; radius: 4; color: root.cCyan
+                            SequentialAnimation on opacity {
+                                running: !present && root.duoLobby
+                                loops: Animation.Infinite
+                                NumberAnimation { from: 1; to: 0.25; duration: 700; easing.type: Easing.InOutSine }
+                                NumberAnimation { from: 0.25; to: 1; duration: 700; easing.type: Easing.InOutSine }
+                            }
+                        }
                         Text {
-                            color: !present ? root.cFaint : (isReady ? root.cEmerald : root.cSub); font.pixelSize: 16; font.bold: isReady
-                            text: !present ? "waiting to join…" : (isReady ? "Ready" : "not ready")
+                            color: !present ? root.cCyan : (isReady ? root.cEmerald : root.cHud); font.pixelSize: 16; font.bold: isReady
+                            text: !present ? "Waiting for partner…" : (isReady ? "Ready" : (mine ? "not ready" : "Partner connected — ready to run."))
                         }
                     }
                 }
                 Text {
                     visible: lobbyCol.count > 0
-                    Layout.alignment: Qt.AlignHCenter
+                    Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 18
                     color: root.cAmber; font.pixelSize: 64; font.bold: true
                     text: lobbyCol.count > 3 ? "Get ready" : String(lobbyCol.count)
                 }
-                LogosButton {
+                NeonButton {
                     visible: lobbyCol.count === 0
-                    Layout.alignment: Qt.AlignHCenter
+                    Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 24
+                    implicitWidth: 180
+                    primary: !root.duoReady
                     text: root.duoReady ? "Not ready" : "Ready"
                     onClicked: { root.toggleReady(); root.forceActiveFocus() }
                 }
                 Text {
                     visible: lobbyCol.count === 0
-                    Layout.alignment: Qt.AlignHCenter
-                    color: root.cSub; font.pixelSize: 12
+                    Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 12
+                    color: root.cHud; font.pixelSize: 12
                     text: !lobbyCol.here ? (lobbyCol.host ? "Send your partner the room code. Enter = ready." : "Looking for the host… Enter = ready.")
                           : "The run starts when you are both ready. Enter = ready."
                 }
                 Text {
                     visible: lobbyCol.count === 0 && !!(root.fr && root.fr.net)
-                    Layout.fillWidth: true
+                    Layout.fillWidth: true; Layout.topMargin: 10
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     color: root.cFaint; font.pixelSize: 11
                     text: root.fr && root.fr.net ? root.fr.net : ""
                 }
-                LogosButton {
+                NeonButton {
                     visible: lobbyCol.count === 0
-                    Layout.alignment: Qt.AlignHCenter
+                    Layout.alignment: Qt.AlignHCenter; Layout.topMargin: 14
+                    implicitWidth: 140
                     text: "Leave"
                     onClicked: root.restartNow()
                 }
@@ -1312,7 +1363,7 @@ Item {
                             font.bold: true
                             font.letterSpacing: 2.5
                             horizontalAlignment: Text.AlignHCenter
-                            text: "THE LAST UNMONITORED SQUARE METER IN THE CITY"
+                            text: "KEEP MOVING. KEEP THE MESH ALIVE."
                         }
                         Rectangle {   // a short neon rule under the tagline
                             Layout.alignment: Qt.AlignHCenter
@@ -1499,10 +1550,10 @@ Item {
                     visible: root.screen === "scored"
                     readonly property var p: root.posted
                     color: p.state === "done" ? root.cOk : p.state === "failed" ? root.cBad : root.cSub
-                    text: p.state === "" ? "Post it to the leaderboard. Every Privacy Park that hears it replays your run before listing it."
-                        : p.state === "posting" ? "Posting…"
-                        : p.state === "done" ? "Posted."
-                        : ("Not posted: " + ((p.result && p.result.error) || "unknown error"))
+                    text: p.state === "" ? "Save it to the leaderboard. Every Privacy Park that hears it replays your run before listing it."
+                        : p.state === "posting" ? "Saving…"
+                        : p.state === "done" ? "Saved to the leaderboard."
+                        : ("Not saved: " + ((p.result && p.result.error) || "unknown error"))
                 }
                 RowLayout {
                     Layout.fillWidth: true; spacing: 10
@@ -1547,20 +1598,19 @@ Item {
                     readonly property real room: cardBox.titleScreen && titleCol.visible ? titleCol.width : parent.width
                     width: Math.min(room, rowWidth + 1)   // narrower than the row: it wraps, never runs under the board
                     x: Math.max(0, Math.min(room - width, centerOn - width / 2))
-                    spacing: 10
+                    spacing: 12
                     NeonButton {
                         neon: cardBox.neon
                         width: btnFlow.btnW
                         visible: root.screen === "scored" && (root.posted.state === "" || root.posted.state === "failed")
-                        text: "Post score"
-                        primary: true
+                        text: "Save run"
                         onClicked: root.publishScore()
                     }
                     NeonButton {
                         neon: cardBox.neon
                         width: btnFlow.btnW
                         visible: root.afterDuo && root.screen === "over"
-                        text: "Main menu"
+                        text: "Menu"
                         onClicked: root.mainMenu()
                     }
                     NeonButton {
@@ -1576,7 +1626,7 @@ Item {
                         width: btnFlow.btnW
                         visible: !(root.afterDuo && root.screen === "over")
                         text: root.screen === "starting" ? "Starting…" : (root.screen === "start" ? "Play" : "Play again")
-                        primary: !(root.screen === "scored" && (root.posted.state === "" || root.posted.state === "failed"))
+                        primary: true   // Play / Play again: the main action on every card
                         enabled: root.screen !== "starting"
                         onClicked: root.startGame(true)
                     }
@@ -1592,7 +1642,8 @@ Item {
                         neon: cardBox.neon
                         width: btnFlow.btnW
                         visible: root.screen === "start"
-                        text: "Co-op"
+                        text: "Two Runners"
+                        sub: "CO-OP"
                         enabled: root.screen !== "starting"
                         onClicked: { root.onlineOpen = true; joinRoomField.textInput.forceActiveFocus() }
                     }
@@ -1600,7 +1651,7 @@ Item {
                         neon: cardBox.neon
                         width: btnFlow.btnW
                         visible: !root.afterDuo && (root.screen === "over" || root.screen === "scored" || root.screen === "won")
-                        text: "Main menu"
+                        text: "Menu"
                         onClicked: root.mainMenu()
                     }
                 }
