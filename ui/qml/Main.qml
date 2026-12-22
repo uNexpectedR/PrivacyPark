@@ -545,6 +545,11 @@ Item {
         anchors.fill: parent
         visible: root.fr !== null
         clip: true
+        // The window stays put (and clips); only what is inside it shakes and glides, so no strip of
+        // background opens at the far edge while you move.
+        Item {
+        id: glide
+        anchors.fill: parent
         transform: [Translate { x: root.shakeX; y: root.shakeY }, Translate { x: root.easeX; y: root.easeY }]
         Image {
             id: grassFloor
@@ -769,7 +774,7 @@ Item {
             Item {   // your partner
                 id: mateFx
                 readonly property var m: board.f ? board.f.mate : null
-                transform: Translate { x: root.ease.ax * root.easeK - root.easeX; y: root.ease.ay * root.easeK - root.easeY }
+                transform: Translate { x: mateFx.m ? root.ease.ax * root.easeK - root.easeX : 0; y: mateFx.m ? root.ease.ay * root.easeK - root.easeY : 0 }   // solo: never updates
                 readonly property var q: m || root.noBody
                 readonly property real hf: Math.min(1, Math.max(0, q.hp || 0) / Math.max(1, q.maxHp || 1))
                 readonly property real lag: board.fxs.mateLag === undefined ? 1 : board.fxs.mateLag
@@ -950,6 +955,7 @@ Item {
                 shape: "cross"; rad: 8; col: root.cCyan; lw: 1.5; opacity: 0.9
                 x: root.aimX - root.easeX - width / 2; y: root.aimY - root.easeY - height / 2   // on the mouse, whatever the glide
             }
+        }
         }
     }
 
