@@ -177,9 +177,11 @@ Item {
         for (i = fx.flashes.length - 1; i >= 0; i--) { fx.flashes[i].life--; if (fx.flashes[i].life <= 0) fx.flashes.splice(i, 1) }
         for (i = fx.ghosts.length - 1; i >= 0; i--) { fx.ghosts[i].life--; if (fx.ghosts[i].life <= 0) fx.ghosts.splice(i, 1) }
         if (fx.edge > 0) fx.edge = Math.max(0, fx.edge - 0.03)
+        if (!prev || f.over) root.copD = []
         if (prev && !f.over) {
-            // Cops: match each by index and nearness; a drop in hp is a hit.
+            // Cops: match each by index and nearness (and carry each one's glide); a drop in hp is a hit.
             var pe = prev.enemies || [], ne = f.enemies || [], matched = {}
+            var sameTick = prev.t === f.t, oldD = root.copD, k = root.easeK, nd = []
             for (i = 0; i < ne.length; i++) {
                 var e = ne[i], best = -1, bd = 1e9
                 for (var j = 0; j < pe.length; j++) {
@@ -187,6 +189,11 @@ Item {
                     var dx = (pe[j][0] - pwx) - (e[0] - wx), dy = (pe[j][1] - pwy) - (e[1] - wy), d = dx * dx + dy * dy
                     if (d < bd) { bd = d; best = j }
                 }
+                if (sameTick) nd.push(best >= 0 && bd === 0 && oldD[best] ? oldD[best] : null)
+                else if (best >= 0 && bd < 40 * 40) {
+                    var od = oldD[best]
+                    nd.push([(pe[best][0] - pwx) - (e[0] - wx) + (od ? od[0] * k : 0), (pe[best][1] - pwy) - (e[1] - wy) + (od ? od[1] * k : 0)])
+                } else nd.push(null)
                 if (best >= 0 && bd < 40 * 40) {
                     matched[best] = true
                     var lost = pe[best][4] - e[4]
@@ -204,6 +211,7 @@ Item {
                     }
                 }
             }
+            root.copD = nd
             var kills = (f.kills || 0) - (prev.kills || 0)
             for (j = 0; j < pe.length && kills > 0; j++) {
                 if (matched[j]) continue
@@ -232,7 +240,32 @@ Item {
         } else { root.shake = 0; root.shakeX = 0; root.shakeY = 0 }
         root.fxRev++
     }
-    function fxReset() { root.fx = { pops: [], flashes: [], ghosts: [], lag: 1, mateLag: 1, edge: 0, dashMax: 1 }; root.shake = 0; root.shakeX = 0; root.shakeY = 0 }
+    // Movement easing (view only): each new tick, the camera, the runners and the cops glide from
+    // where they are drawn to where the tick puts them over one tick, refreshed with the screen.
+    // ease holds what is still to glide in screen pixels (camera wx/wy, you mx/my, partner ax/ay);
+    // copD[i] is the same for cop slot i. easeK runs 1 -> 0 across the tick.
+    property var ease: ({ wx: 0, wy: 0, mx: 0, my: 0, ax: 0, ay: 0 })
+    property var copD: []
+    property real easeStart: 0
+    property real easeK: 0
+    readonly property real easeX: root.ease.wx * root.easeK
+    readonly property real easeY: root.ease.wy * root.easeK
+    function easeTo(prev, f) {
+        const k = root.easeK
+        const near = function (v) { return Math.abs(v) <= 120 ? v : 0 }   // a jump (new game, resize) snaps
+        if (!prev || f.over || !f.world || !prev.world || (f.t !== undefined && prev.t !== undefined && f.t < prev.t)) {   // an ended game stands still
+            root.ease = { wx: 0, wy: 0, mx: 0, my: 0, ax: 0, ay: 0 }; root.easeK = 0; return
+        }
+        if (f.t === prev.t) return   // the same tick again: keep gliding
+        const e = root.ease
+        const n = { wx: near(prev.world.x - f.world.x + e.wx * k), wy: near(prev.world.y - f.world.y + e.wy * k), mx: 0, my: 0, ax: 0, ay: 0 }
+        if (prev.me && f.me) { n.mx = near(prev.me.x - f.me.x + e.mx * k); n.my = near(prev.me.y - f.me.y + e.my * k) }
+        if (prev.mate && f.mate) { n.ax = near(prev.mate.x - f.mate.x + e.ax * k); n.ay = near(prev.mate.y - f.mate.y + e.ay * k) }
+        root.ease = n
+        root.easeStart = Date.now()
+        root.easeK = 1
+    }
+    function fxReset() { root.fx = { pops: [], flashes: [], ghosts: [], lag: 1, mateLag: 1, edge: 0, dashMax: 1 }; root.ease = { wx: 0, wy: 0, mx: 0, my: 0, ax: 0, ay: 0 }; root.copD = []; root.easeK = 0; root.shake = 0; root.shakeX = 0; root.shakeY = 0 }
 
     function startGame(scored) {
         root.saveName()
@@ -393,7 +426,8 @@ Item {
         return {
             up: !!root.keys.up, down: !!root.keys.down, left: !!root.keys.left, right: !!root.keys.right,
             dash: root.dashKey, pick: root.pick, ready: root.duoReady,
-            aimX: Math.round(root.aimX), aimY: Math.round(root.aimY),
+            // the mouse in the tick's own screen coordinates (the drawn park may still be gliding)
+            aimX: Math.round(root.aimX - root.easeX), aimY: Math.round(root.aimY - root.easeY),
             // where the runner stands on screen (the camera stops at the park's edge, so not always the middle)
             meX: (root.fr && root.fr.me) ? Math.round(root.fr.me.x) : Math.round(board.width / 2),
             meY: (root.fr && root.fr.me) ? Math.round(root.fr.me.y) : Math.round(board.height / 2),
@@ -416,7 +450,9 @@ Item {
             if (!duo && root.fr && f.tick <= root.fr.tick && !f.over) return
             if (f.tick !== undefined && f.tick !== root.tickSeen) root.seeTick(f.tick)
             const prev = root.fr
-            root.fxStep(prev && prev.t !== undefined && f.t !== undefined && f.t < prev.t ? null : prev, f)
+            const cont = prev && prev.t !== undefined && f.t !== undefined && f.t < prev.t ? null : prev
+            root.fxStep(cont, f)
+            root.easeTo(cont, f)
             root.fr = f
             if (duo && f.waiting) {
                 var room = f.room || root.duoRoom
@@ -462,7 +498,11 @@ Item {
     }
     FrameAnimation {
         running: root.playing && root.activeNow && !root.paused
-        onTriggered: if (root.tickBase < 0 || Date.now() >= root.tickBase + (root.tickSeen + 1) * root.tickMs) root.pump()
+        onTriggered: {
+            const now = Date.now()
+            if (root.easeK > 0) root.easeK = Math.max(0, 1 - (now - root.easeStart) / root.tickMs)
+            if (root.tickBase < 0 || now >= root.tickBase + (root.tickSeen + 1) * root.tickMs) root.pump()
+        }
     }
 
     function setKey(k, down) {
@@ -505,7 +545,7 @@ Item {
         anchors.fill: parent
         visible: root.fr !== null
         clip: true
-        transform: Translate { x: root.shakeX; y: root.shakeY }
+        transform: [Translate { x: root.shakeX; y: root.shakeY }, Translate { x: root.easeX; y: root.easeY }]
         Image {
             id: grassFloor
             // World-sized tile sheet, translated with the camera. Size stays put so
@@ -608,7 +648,9 @@ Item {
                     required property int index
                     readonly property var e: (board.f && board.f.enemies && index < board.f.enemies.length) ? board.f.enemies[index] : null
                     readonly property var q: e || root.noEnemy
+                    readonly property var d: (e && index < root.copD.length) ? root.copD[index] : null
                     visible: e !== null
+                    transform: Translate { x: copSlot.d ? copSlot.d[0] * root.easeK : 0; y: copSlot.d ? copSlot.d[1] * root.easeK : 0 }
                     Item {   // slowed: a frost ring at the feet
                         visible: copSlot.q[6] > 0
                         x: copSlot.q[0]; y: copSlot.q[1] + copSlot.q[2] * 0.9
@@ -727,6 +769,7 @@ Item {
             Item {   // your partner
                 id: mateFx
                 readonly property var m: board.f ? board.f.mate : null
+                transform: Translate { x: root.ease.ax * root.easeK - root.easeX; y: root.ease.ay * root.easeK - root.easeY }
                 readonly property var q: m || root.noBody
                 readonly property real hf: Math.min(1, Math.max(0, q.hp || 0) / Math.max(1, q.maxHp || 1))
                 readonly property real lag: board.fxs.mateLag === undefined ? 1 : board.fxs.mateLag
@@ -774,6 +817,7 @@ Item {
             Item {   // you
                 id: meFx
                 readonly property var m: board.f ? board.f.me : null
+                transform: Translate { x: root.ease.mx * root.easeK - root.easeX; y: root.ease.my * root.easeK - root.easeY }
                 readonly property var q: m || root.noBody
                 readonly property real psh: Math.max(90, q.r * 5.3)
                 readonly property real psw: psh * 200 / 320
@@ -904,7 +948,7 @@ Item {
             }
             ShapeMark {   // crosshair
                 shape: "cross"; rad: 8; col: root.cCyan; lw: 1.5; opacity: 0.9
-                x: root.aimX - width / 2; y: root.aimY - height / 2
+                x: root.aimX - root.easeX - width / 2; y: root.aimY - root.easeY - height / 2   // on the mouse, whatever the glide
             }
         }
     }

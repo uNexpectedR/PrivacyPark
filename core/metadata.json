@@ -2,7 +2,7 @@
   "name": "privacy_park_core",
   "display_name": "Privacy Park Core",
   "icon": "icon.png",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "uNexpectedR",
   "type": "core",
   "interface": "universal",
