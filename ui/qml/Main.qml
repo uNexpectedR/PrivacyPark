@@ -39,7 +39,7 @@ Item {
     readonly property color cHud: "#ffffff"
     // Tactical "privacy park" palette: muted turf, slate glass, signal accents.
     readonly property color cTurf: "#1e3322"
-    readonly property color cVoid: "#2b4628"   // past the park (a very tall window): sunlit turf, not night
+    readonly property color cVoid: "#203a1f"   // past the park's hedge: darker turf, still daylight
     readonly property color cCyan: "#3fe0d0"
     readonly property color cEmerald: "#34d399"
     readonly property color cAmber: "#ffb547"
@@ -414,6 +414,7 @@ Item {
             var f = root.parse(raw)
             if (!f || !f.ok) return
             if (!duo && root.fr && f.tick <= root.fr.tick && !f.over) return
+            if (f.tick !== undefined && f.tick !== root.tickSeen) root.seeTick(f.tick)
             const prev = root.fr
             root.fxStep(prev && prev.t !== undefined && f.t !== undefined && f.t < prev.t ? null : prev, f)
             root.fr = f
@@ -445,7 +446,24 @@ Item {
             }
         })
     }
-    Timer { interval: 33; repeat: true; running: root.playing && root.activeNow && !root.paused; onTriggered: root.pump() }
+    // Frames follow the screen's refresh and the game's own tick rhythm: ask when the next tick is due
+    // (and again each refresh until it has come), so every tick shows as soon as it exists and none is
+    // skipped, with about one call per tick. tickBase is when tick 0 would have been, learned from the
+    // earliest arrivals (a reply is never earlier than its tick); it creeps later slowly to follow clock
+    // drift, and jumps when the game stood still (a pause, a level-up pick).
+    property int tickSeen: -1
+    property real tickBase: -1
+    readonly property real tickMs: 1000 / ((root.info && root.info.tickHz) ? root.info.tickHz : 30)
+    function seeTick(t) {
+        const b = Date.now() - t * root.tickMs
+        if (root.tickBase < 0 || t < root.tickSeen || b < root.tickBase || b - root.tickBase > root.tickMs) root.tickBase = b
+        else root.tickBase += 0.1
+        root.tickSeen = t
+    }
+    FrameAnimation {
+        running: root.playing && root.activeNow && !root.paused
+        onTriggered: if (root.tickBase < 0 || Date.now() >= root.tickBase + (root.tickSeen + 1) * root.tickMs) root.pump()
+    }
 
     function setKey(k, down) {
         var n = null
@@ -510,6 +528,21 @@ Item {
         ArenaLayer {
             x: grassFloor.x; y: grassFloor.y; width: grassFloor.width; height: grassFloor.height
             grid: (root.fr && root.fr.world && root.fr.world.grid) ? root.fr.world.grid : 40
+        }
+        Rectangle {   // the hedge around the park: where the runner stops. Moves with the camera, never repaints.
+            readonly property real t: Math.max(14, grassFloor.width * 0.012)
+            x: grassFloor.x - t; y: grassFloor.y - t
+            width: grassFloor.width + 2 * t; height: width
+            color: "transparent"
+            border.width: t; border.color: "#1a3a1e"
+            Rectangle {   // a sunlit top on the hedge
+                x: parent.t * 0.25; y: x; width: parent.width - 2 * x; height: width
+                color: "transparent"; border.width: Math.max(2, parent.t * 0.2); border.color: "#2f6a36"
+            }
+            Rectangle {   // the hedge's shade on the park side
+                x: parent.t; y: x; width: parent.width - 2 * x; height: width
+                color: "transparent"; border.width: Math.max(3, parent.t * 0.4); border.color: "#22000000"
+            }
         }
         // The play board as scene items: everything moves by x/y each frame and nothing is
         // repainted wholesale. Pools are sized to the sim's caps so nothing is created mid-run.
@@ -768,22 +801,25 @@ Item {
                         x: -width / 2; y: -height / 2
                     }
                 }
-                Repeater {   // ricochets off riot shields: a short burst of white-gold sparks
-                    model: (board.f && board.f.sparks) ? board.f.sparks : []
+                Repeater {   // ricochets off riot shields: a short burst of white-gold sparks (a fixed pool, like the cops)
+                    model: 8
                     delegate: Item {
-                        required property var modelData
-                        readonly property real age: modelData[2]
-                        x: modelData[0]; y: modelData[1]   // screen pixels, like the cops
+                        id: spark
+                        required property int index
+                        readonly property var sp: (board.f && board.f.sparks && index < board.f.sparks.length) ? board.f.sparks[index] : null
+                        readonly property real age: sp ? sp[2] : 0
+                        visible: sp !== null
+                        x: sp ? sp[0] : 0; y: sp ? sp[1] : 0   // screen pixels, like the cops
                         opacity: Math.max(0, 1 - age / 8)
                         Repeater {
                             model: 5
                             delegate: Rectangle {
                                 required property int index
-                                readonly property real ang: index * 72 + parent.parent.age * 9
-                                width: 3 + parent.parent.age * 1.6; height: 2; radius: 1
+                                readonly property real ang: index * 72 + spark.age * 9
+                                width: 3 + spark.age * 1.6; height: 2; radius: 1
                                 color: index % 2 === 0 ? "#fff6d8" : "#ffc84a"
-                                x: Math.cos(ang * Math.PI / 180) * (2 + parent.parent.age * 1.4)
-                                y: Math.sin(ang * Math.PI / 180) * (2 + parent.parent.age * 1.4)
+                                x: Math.cos(ang * Math.PI / 180) * (2 + spark.age * 1.4)
+                                y: Math.sin(ang * Math.PI / 180) * (2 + spark.age * 1.4)
                                 rotation: ang
                             }
                         }

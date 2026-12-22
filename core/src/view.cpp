@@ -32,10 +32,11 @@ int64_t vr(int64_t r, int64_t w) {
     return o < 1 ? 1 : o;
 }
 
-json nodePic(const Node& n, int64_t ox, int64_t oy, int64_t ww, int64_t hh, const Sim& s, bool center) {
+json nodePic(const Node& n, int64_t ox, int64_t oy, int64_t ww, int64_t hh, const Sim& s) {
     json j = {
-        {"x", center ? ww / 2 : vx(n.x, ox, ww)},
-        {"y", center ? hh / 2 : vy(n.y, oy, ww, hh)},
+        // Where the camera puts him: the middle, or toward the side once the camera stops at the edge.
+        {"x", vx(n.x, ox, ww)},
+        {"y", vy(n.y, oy, ww, hh)},
         {"r", vr(kNodeR, ww)},
         {"hp", n.hp}, {"maxHp", n.maxHp},
         {"dash", n.dashLeft > 0}, {"dashCd", n.dashCd},
@@ -75,11 +76,16 @@ int packFromView(const json& in, int& lastAim) {
 
 void fillPicture(const Sim& s, const Node& cam, int64_t ww, int64_t hh, json& out, const Node* focus) {
     const Node& look = focus ? *focus : cam;
-    // The camera follows the runner but stops at the park's edge, so the screen is always park.
+    // The camera follows the runner and stops a little past the park's edge, so the hedge
+    // shows and a runner up against it stays on screen, clear of the HUD.
+    constexpr int64_t kEdgeShow = 100 * kU;
+    constexpr int64_t kEdgeTop = 150 * kU;   // more at the top: the runner stands up from his feet, under the HUD
     const int64_t halfW = kViewW / 2;
     const int64_t halfH = ww > 0 ? hh * kViewW / ww / 2 : halfW;
-    const int64_t ox = kWorld > 2 * halfW ? std::min(std::max(look.x, halfW), kWorld - halfW) : kWorld / 2;
-    const int64_t oy = kWorld > 2 * halfH ? std::min(std::max(look.y, halfH), kWorld - halfH) : kWorld / 2;
+    const int64_t loX = halfW - kEdgeShow, hiX = kWorld - halfW + kEdgeShow;
+    const int64_t loY = halfH - kEdgeTop, hiY = kWorld - halfH + kEdgeShow;
+    const int64_t ox = loX < hiX ? std::min(std::max(look.x, loX), hiX) : kWorld / 2;
+    const int64_t oy = loY < hiY ? std::min(std::max(look.y, loY), hiY) : kWorld / 2;
     json enemies = json::array();
     for (const Enemy& e : s.enemies) {
         if (!e.alive) continue;
@@ -116,10 +122,10 @@ void fillPicture(const Sim& s, const Node& cam, int64_t ww, int64_t hh, json& ou
     json ups = json::array();
     for (int i = 0; i < kUpgrades; i++) ups.push_back(s.up[i]);
     const bool camIsMe = (&cam == &s.me);
-    out["me"] = nodePic(cam, ox, oy, ww, hh, s, &look == &cam);
+    out["me"] = nodePic(cam, ox, oy, ww, hh, s);
     if (s.duo) {
         const Node& other = camIsMe ? s.mate : s.me;
-        out["mate"] = nodePic(other, ox, oy, ww, hh, s, false);
+        out["mate"] = nodePic(other, ox, oy, ww, hh, s);
     }
     out["enemies"] = enemies;
     out["pings"] = pings;
