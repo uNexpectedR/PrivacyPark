@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "name": "privacypark",
+  "displayName": "Privacy Park",
+  "description": "Privacy Park for Logos Basecamp: the last unmonitored square meter in the city. Solo high score runs, claim runs for an RLN membership, and two-player co-op over Logos Delivery.",
+  "homepage": "https://github.com/uNexpectedR/PrivacyPark",
+  "indexUrl": "https://raw.githubusercontent.com/uNexpectedR/PrivacyPark/main/catalog/index.json",
+  "trustedSigners": []
+}

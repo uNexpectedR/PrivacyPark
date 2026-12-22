@@ -1,0 +1,117 @@
+# Portable .lgx for Privacy Park: darwin-arm64 (macOS runner) and linux-amd64 (Ubuntu runner),
+# then `lgx merge` into one multi-variant package per module, checked with `lgx verify`.
+# The merged packages are what catalog/packages/ ships.
+#
+# Same Nix + Logos cache setup and lgx tooling as logos-co/logos-modules-release-action
+# (https://docs.logos.co/core/reference/lgx-package-format-and-bundling-reference.md).
+name: portable lgx (darwin-arm64 + linux-amd64 + linux-arm64)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "core/**"
+      - "ui/**"
+      - "flake.nix"
+      - "flake.lock"
+      - "core/flake.lock"
+      - "ui/flake.lock"
+      - ".github/workflows/darwin-arm64-lgx.yml"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: darwin-arm64
+            runner: macos-latest
+          - variant: linux-amd64
+            runner: ubuntu-latest
+          - variant: linux-arm64      # Linux aarch64: GitHub's ARM Linux runner
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: logos-co/setup-nix-cache-action@781f072122f4df6af0e33a7d355ebd20283e019e # v1.2.0
+
+      - name: Ensure Metal Toolchain
+        if: matrix.variant == 'darwin-arm64'
+        run: |
+          set -euo pipefail
+          if /usr/bin/xcrun metal --version >/dev/null 2>&1; then
+            echo "Metal Toolchain present"
+            exit 0
+          fi
+          echo "Metal Toolchain missing, downloading..."
+          xcodebuild -downloadComponent MetalToolchain
+          /usr/bin/xcrun metal --version
+
+      - name: Build portable .lgx
+        run: |
+          set -euo pipefail
+          mkdir -p _artifacts
+          collect() {
+            local attr="$1" dest="$2"
+            local out lgx
+            out=$(nix build "$attr" --print-out-paths --no-link --print-build-logs)
+            lgx=$(find "$out" -maxdepth 2 -name '*.lgx' | head -n1)
+            if [[ -z "$lgx" ]]; then
+              echo "nix build $attr produced no .lgx under $out" >&2
+              find "$out" -maxdepth 3 -print >&2 || true
+              exit 1
+            fi
+            cp "$lgx" "_artifacts/$dest"
+            echo "copied $lgx -> _artifacts/$dest"
+          }
+          collect ./core#lgx-portable privacy_park_core-${{ matrix.variant }}.lgx
+          collect ./ui#lgx-portable privacy_park-${{ matrix.variant }}.lgx
+          ls -lh _artifacts
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lgx-${{ matrix.variant }}
+          path: _artifacts/*.lgx
+          if-no-files-found: error
+          retention-days: 7
+
+  merge:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: logos-co/setup-nix-cache-action@781f072122f4df6af0e33a7d355ebd20283e019e # v1.2.0
+
+      - name: Set up lgx CLI
+        run: |
+          set -euo pipefail
+          nix build github:logos-co/logos-package#lgx --out-link "$RUNNER_TEMP/lgx-tool"
+          echo "$RUNNER_TEMP/lgx-tool/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: lgx-*
+          path: _in
+          merge-multiple: true
+
+      - name: Merge and verify
+        run: |
+          set -euo pipefail
+          mkdir -p _out
+          for m in privacy_park_core privacy_park; do
+            lgx merge "_in/$m-darwin-arm64.lgx" "_in/$m-linux-amd64.lgx" "_in/$m-linux-arm64.lgx" -o "_out/$m.lgx" -y
+            lgx verify "_out/$m.lgx"
+            lgx manifest "_out/$m.lgx" --json > "_out/$m.manifest.json"
+          done
+          ls -lh _out
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lgx-merged
+          path: _out/*
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,8 @@
+/result
+/result-*
+.direnv/
+.nix-gc-roots/
+*.lgx
+!catalog/packages/*.lgx
+verifier/out/
+sdk/wasm/out/

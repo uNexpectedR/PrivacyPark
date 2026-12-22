@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="park" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#1d4a2a"/>
+      <stop offset="1" stop-color="#08140c"/>
+    </radialGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3a44"/>
+      <stop offset="1" stop-color="#05080a"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#park)"/>
+  <!-- the mesh: packets passed phone to phone -->
+  <g stroke="#3fe0d0" stroke-width="3" stroke-linecap="round" opacity="0.55" fill="none">
+    <path d="M44 70L92 46L150 58L206 40M44 70L58 128M206 40L214 104M58 128L40 190M214 104L218 176M40 190L96 216M218 176L166 214"/>
+  </g>
+  <g fill="#3fe0d0">
+    <circle cx="44" cy="70" r="6"/><circle cx="92" cy="46" r="5"/><circle cx="150" cy="58" r="5"/>
+    <circle cx="206" cy="40" r="6"/><circle cx="58" cy="128" r="5"/><circle cx="214" cy="104" r="5"/>
+    <circle cx="40" cy="190" r="6"/><circle cx="218" cy="176" r="6"/><circle cx="96" cy="216" r="5"/>
+    <circle cx="166" cy="214" r="5"/>
+  </g>
+  <!-- the runner's shades -->
+  <path d="M38 112h180l-6 10H44z" fill="#0b1013"/>
+  <path d="M46 116h68c4 0 6 3 5 7l-7 26c-3 10-10 15-20 15H70c-11 0-18-6-21-16l-7-25c-1-4 0-7 4-7z" fill="url(#lens)" stroke="#3fe0d0" stroke-width="3"/>
+  <path d="M142 116h68c4 0 5 3 4 7l-7 25c-3 10-10 16-21 16h-22c-10 0-17-5-20-15l-7-26c-1-4 1-7 5-7z" fill="url(#lens)" stroke="#3fe0d0" stroke-width="3"/>
+  <path d="M119 124c6-5 12-5 18 0" stroke="#3fe0d0" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M60 124l18 0l-22 30z" fill="#ffffff" opacity="0.16"/>
+  <path d="M156 124l18 0l-22 30z" fill="#ffffff" opacity="0.16"/>
+  <!-- a packet caught in the lens -->
+  <rect x="176" y="134" width="14" height="14" rx="3" transform="rotate(45 183 141)" fill="#f2b84b"/>
+</svg>

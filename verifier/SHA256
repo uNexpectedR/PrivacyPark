@@ -1,0 +1,4 @@
+# privacy-park-verifier.wasm (ABI v1, no imports)
+# Built on aarch64-darwin from this tree with verifier/build.sh.
+# Published next to this file as privacy-park-verifier.wasm; rebuild from the same commit to confirm.
+353dc4d77e57f5415eb24798fb95a93234da5da6ce94ac916b21bb72bab819e9

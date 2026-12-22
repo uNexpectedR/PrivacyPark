@@ -1,0 +1,39 @@
+{
+  "name": "privacy_park_core",
+  "display_name": "Privacy Park Core",
+  "icon": "icon.png",
+  "version": "0.1.0",
+  "author": "uNexpectedR",
+  "type": "core",
+  "interface": "universal",
+  "category": "games",
+  "description": "Privacy Park's game core on gamekit (the Logos game SDK): the rules, the record and the replay check of a finished run, two-player co-op over Logos Delivery, the high score leaderboard (scores checked by replay), and an RLN membership claim for a membership run (produce_auth / verify_auth).",
+  "main": "privacy_park_core_plugin",
+  "dependencies": [],
+  "nix": {
+    "packages": {
+      "build": [
+        "libsodium",
+        "curl"
+      ],
+      "runtime": [
+        "libsodium",
+        "curl"
+      ]
+    },
+    "external_libraries": [],
+    "cmake": {
+      "find_packages": [],
+      "extra_sources": [],
+      "extra_include_dirs": [
+        "src",
+        "gk"
+      ],
+      "extra_link_libraries": []
+    }
+  },
+  "optional_dependencies": [
+    "delivery_module",
+    "rln_module"
+  ]
+}

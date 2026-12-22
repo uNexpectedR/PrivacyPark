@@ -1,0 +1,27 @@
+{
+  "name": "privacy_park",
+  "display_name": "Privacy Park",
+  "icon": "icon.png",
+  "version": "0.1.0",
+  "author": "uNexpectedR",
+  "type": "ui_qml",
+  "category": "games",
+  "description": "The last unmonitored square meter in the city. Grab dropped packets, keep moving so you don't get traced, and keep the infidels out of Privacy Park for as long as you can. Solo or two-player co-op over Logos Delivery. Built on gamekit.",
+  "view": "qml/Main.qml",
+  "dependencies": [
+    "privacy_park_core"
+  ],
+  "nix": {
+    "packages": {
+      "build": [],
+      "runtime": []
+    },
+    "external_libraries": [],
+    "cmake": {
+      "find_packages": [],
+      "extra_sources": [],
+      "extra_include_dirs": [],
+      "extra_link_libraries": []
+    }
+  }
+}
