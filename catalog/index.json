@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 2,
+  "repositoryName": "privacypark",
+  "generatedAt": "2026-12-22T14:26:36Z",
+  "packages": [
+    {
+      "name": "privacy_park_core",
+      "versions": [
+        {
+          "releasedAt": "2026-12-22T14:26:36Z",
+          "publisherRef": "privacy_park_core-v0.1.0",
+          "url": "https://raw.githubusercontent.com/uNexpectedR/PrivacyPark/main/catalog/packages/privacy_park_core-0.1.0.lgx",
+          "size": 27094454,
+          "sha256": "fa4f0cf290acf5305ea9cf3c22f54a98e26c1b8cf0b2167729e442241f018b1e",
+          "rootHash": "8a0f5555da1949f61cd523daff853d26f61941275c3f75f1a34e7135eb34478e",
+          "manifest": {
+            "author": "uNexpectedR",
+            "category": "games",
+            "dependencies": [],
+            "description": "Privacy Park's game core on gamekit (the Logos game SDK): the rules, the record and the replay check of a finished run, two-player co-op over Logos Delivery, the high score leaderboard (scores checked by replay), and an RLN membership claim for a membership run (produce_auth / verify_auth).",
+            "display_name": "Privacy Park Core",
+            "hashes": {
+              "assets": "5c4beaa4258418282a0c5fb262b8d67ab3709e528c7eb6059a2902aadf8173ff",
+              "root": "8a0f5555da1949f61cd523daff853d26f61941275c3f75f1a34e7135eb34478e",
+              "variants": "9254674da0fdf8de8bca8d81ef76ad7fba89821fd49eadc21fe375b09af52353",
+              "variants/darwin-arm64": "aee97ccadf7a273b95ea6dce4fd1dd2afcf3893d253986d586441f66f4242e05",
+              "variants/linux-amd64": "139796a3beae8d1deb3dd1bdef1c04f48e6adf232b14aa6056db19e6b3aa4f84",
+              "variants/linux-arm64": "e4fcd7b177c8e49f153d5d8520c8bc461700da22fffd3249c3a3b466ccb64359"
+            },
+            "icon": "assets/icon.png",
+            "main": {
+              "darwin-arm64": "privacy_park_core_plugin.dylib",
+              "linux-amd64": "privacy_park_core_plugin.so",
+              "linux-arm64": "privacy_park_core_plugin.so"
+            },
+            "manifestVersion": "0.7.0",
+            "name": "privacy_park_core",
+            "optional_dependencies": [
+              "delivery_module",
+              "rln_module"
+            ],
+            "type": "core",
+            "version": "0.1.0"
+          },
+          "icon": {
+            "path": "icons/560960ca60dfbb835809f5653fd3ba6cf9241aad0ed3270d2b4defc05cc49794.png",
+            "sha256": "560960ca60dfbb835809f5653fd3ba6cf9241aad0ed3270d2b4defc05cc49794",
+            "size": 27100
+          },
+          "urls": [
+            "https://raw.githubusercontent.com/uNexpectedR/PrivacyPark/main/catalog/packages/privacy_park_core-0.1.0.lgx"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "privacy_park",
+      "versions": [
+        {
+          "releasedAt": "2026-12-22T14:26:36Z",
+          "publisherRef": "privacy_park-v0.1.0",
+          "url": "https://raw.githubusercontent.com/uNexpectedR/PrivacyPark/main/catalog/packages/privacy_park-0.1.0.lgx",
+          "size": 15256351,
+          "sha256": "8e0dc2434724cd555dc397029eee72e0d6f73454b531949e367cb9fb507722a9",
+          "rootHash": "2067eac6d5718de1d9b34aa967ec9edee7cd26d4cbfac5b828fb147ef91500df",
+          "manifest": {
+            "author": "uNexpectedR",
+            "category": "games",
+            "dependencies": [
+              "privacy_park_core"
+            ],
+            "description": "The last unmonitored square meter in the city. Grab dropped packets, keep moving so you don't get traced, and keep the infidels out of Privacy Park for as long as you can. Solo or two-player co-op over Logos Delivery. Built on gamekit.",
+            "display_name": "Privacy Park",
+            "hashes": {
+              "assets": "06feffd3afc26c881798fd1de84e8d29d4ec14976936651a718d23d60075b903",
+              "root": "2067eac6d5718de1d9b34aa967ec9edee7cd26d4cbfac5b828fb147ef91500df",
+              "variants": "d4b4aa17abeca73f4a3758eded2c2d463a61461196b8abc3445b5db09587df57",
+              "variants/darwin-arm64": "2522bba3365188192d95bffb886070a49f44e66e9886153182b57041b76dd27b",
+              "variants/linux-amd64": "2522bba3365188192d95bffb886070a49f44e66e9886153182b57041b76dd27b",
+              "variants/linux-arm64": "2522bba3365188192d95bffb886070a49f44e66e9886153182b57041b76dd27b"
+            },
+            "icon": "assets/icon.png",
+            "main": {},
+            "manifestVersion": "0.7.0",
+            "name": "privacy_park",
+            "type": "ui_qml",
+            "version": "0.1.0",
+            "view": "qml/Main.qml"
+          },
+          "icon": {
+            "path": "icons/560960ca60dfbb835809f5653fd3ba6cf9241aad0ed3270d2b4defc05cc49794.png",
+            "sha256": "560960ca60dfbb835809f5653fd3ba6cf9241aad0ed3270d2b4defc05cc49794",
+            "size": 27100
+          },
+          "urls": [
+            "https://raw.githubusercontent.com/uNexpectedR/PrivacyPark/main/catalog/packages/privacy_park-0.1.0.lgx"
+          ]
+        }
+      ]
+    }
+  ]
+}
