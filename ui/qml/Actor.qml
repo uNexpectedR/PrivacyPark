@@ -22,7 +22,8 @@ Item {
     readonly property bool aimLeft: ((aim & 255) > 64) && ((aim & 255) < 192)
     readonly property bool lookLeft: cop ? ((game.dirX[dir] || 0) < 0) : (faceAim ? aimLeft : (game.aimX < fx))
     readonly property int frame: moving ? (Math.floor(tick / 6) % 4) : 0
-    readonly property string base: cop ? ((kind === 1 || kind === 5) ? "sprites/cop-armor" : kind === 2 ? "sprites/cop-shield" : "sprites/cop") : "sprites/player"
+    readonly property string base: cop ? (kind === 1 ? "sprites/cop-armor" : kind === 2 ? "sprites/cop-shield" : kind === 3 ? "sprites/cop-tracer"
+                                             : kind === 4 ? "sprites/cop-interceptor" : kind === 5 ? "sprites/cop-captain" : "sprites/cop") : "sprites/player"
     x: fx - sw / 2
     y: fy + r * 0.92 - sh
     width: sw; height: sh
